@@ -44,7 +44,7 @@ Requires an **Apple Silicon (arm64) Mac running macOS 14 or later**. An Intel in
 2. Open the DMG and drag `iiisland.app` into the adjacent `Applications` folder.
 3. Launch iiisland from Applications and play a song in your music player.
 
-In 0.8.28 or later, click **Check for Updates** beside the version number in Settings, then install and relaunch. For older versions, quit iiisland and replace it with the app from the DMG.
+In 0.8.34 or later, click **Check for Updates** in **Settings → About**, then install and relaunch. In 0.8.28 through 0.8.33, the button is beside the version number in Settings. For earlier versions, quit iiisland and replace it with the app from the DMG.
 
 **First launch:** The installer uses an ad-hoc local signature and has not been Developer ID signed or notarized by Apple. macOS may block the first launch. Apple Music or Spotify may request Automation permission on first connection. Reading media information from QQ Music and NetEase Cloud Music does not require Accessibility or Screen Recording permission.
 
