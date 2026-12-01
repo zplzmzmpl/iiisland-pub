@@ -1,12 +1,25 @@
-<p align="center"><img src="assets/app-icon.png" width="112" alt="iiisland 应用图标"></p>
+<p align="center"><img src="assets/AppIcon.png" width="112" alt="iiisland 应用图标"></p>
 <h1 align="center">iiisland</h1>
 <p align="center">音乐，在抬眼之间。<br>把播放控制与同步歌词，留在 Mac 屏幕顶部。</p>
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 <p align="center"><a href="https://iiisland.pages.dev">访问官网</a> · <a href="https://github.com/zplzmzmpl/iiisland-pub/releases/latest">下载 Mac 版</a> · <a href="https://github.com/zplzmzmpl/iiisland-pub/issues">反馈问题</a></p>
 
-![iiisland 产品页面预览](assets/website-preview.jpg)
+## 实际界面
 
-*画面为网页交互示意，歌曲与歌词均为原创演示内容，不是真实播放器截图。*
+| 展开 | 收起 |
+| --- | --- |
+| ![展开的灵动岛，显示歌曲信息和播放控制](assets/IMG_20261120_170358.png) | ![收起的灵动岛和左侧歌词胶囊](assets/IMG_20261120_170454.png) |
+
+<details>
+<summary>查看设置界面</summary>
+
+设置截图取自 0.8.31。
+
+| 灵动岛 | 歌词 | 播放器 |
+| --- | --- | --- |
+| ![灵动岛](assets/CleanShot%202026-11-20%20at%2015.14.37%402x.png) | ![歌词](assets/CleanShot%202026-11-20%20at%2015.16.26%402x.png) | ![播放器](assets/CleanShot%202026-11-20%20at%2015.16.40%402x.png) |
+
+</details>
 
 [在官网试用](https://iiisland.pages.dev)：展开与收起、切歌、调节进度与音量；还可切换播放器查看支持能力，在胶囊歌词区选择字体颜色、拖动或输入透明度，并悬停歌词体验自动隐身。尺寸展示以自动循环动效说明收起与展开的宽高可自由调整，无需操作。电脑可操作播放演示和透明度，手机可选择胶囊字体；网页不播放音频。
 

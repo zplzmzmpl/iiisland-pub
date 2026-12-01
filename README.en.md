@@ -1,12 +1,25 @@
-<p align="center"><img src="assets/app-icon.png" width="112" alt="iiisland app icon"></p>
+<p align="center"><img src="assets/AppIcon.png" width="112" alt="iiisland app icon"></p>
 <h1 align="center">iiisland</h1>
 <p align="center">Your music, a glance away.<br>Playback controls and synced lyrics at the top of your Mac.</p>
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 <p align="center"><a href="https://iiisland.pages.dev">Website</a> · <a href="https://github.com/zplzmzmpl/iiisland-pub/releases/latest">Download for Mac</a> · <a href="https://github.com/zplzmzmpl/iiisland-pub/issues">Report an issue</a></p>
 
-![Preview of the iiisland product page](assets/website-preview.jpg)
+## App screenshots
 
-*The image shows an interactive website illustration with original demo songs and lyrics. It is not a screenshot of a connected music player.*
+| Expanded | Collapsed |
+| --- | --- |
+| ![Expanded island with track information and playback controls](assets/IMG_20261120_170358.png) | ![Collapsed island with the lyrics capsule to its left](assets/IMG_20261120_170454.png) |
+
+<details>
+<summary>View Settings screenshots</summary>
+
+The Settings screenshots are from version 0.8.31.
+
+| Island | Lyrics | Player |
+| --- | --- | --- |
+| ![Island](assets/CleanShot%202026-11-20%20at%2015.14.37%402x.png) | ![Lyrics](assets/CleanShot%202026-11-20%20at%2015.16.26%402x.png) | ![Player](assets/CleanShot%202026-11-20%20at%2015.16.40%402x.png) |
+
+</details>
 
 [Try the website](https://iiisland.pages.dev): expand or collapse the island, switch tracks, adjust progress and volume, choose the capsule's text color, adjust transparency on desktop and hover the lyric to see it hide, and choose a player to see its supported features. An automatically looping size animation shows that collapsed and expanded width and height can be adjusted in the app, with no controls to operate. Desktop visitors can use playback and transparency controls; phones retain capsule text-color choices. The website does not play audio.
 
