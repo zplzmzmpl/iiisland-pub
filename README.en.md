@@ -28,10 +28,10 @@ The Settings screenshots are from version 0.8.31.
 See the cover, check a lyric, or skip a track without switching windows. iiisland keeps your music at the top of the screen, compact while you work and ready to expand on hover or click.
 
 - **Follow what is playing.** Works with Apple Music, Spotify, QQ Music and NetEase Cloud Music. Automatically follows the player that most recently started playback, or stays with a player you choose.
-- **One lyric, two places.** Lyrics sit beside the collapsed island and move into the expanded panel. All four automatic capsule hiding options default to off and can be enabled individually. In-island lyrics default to on and follow the island switch, with a separate setting available.
+- **Move the lyrics capsule.** Lyrics appear to the left of the collapsed island by default. Enable dragging under Lyrics → Display Position to move the capsule, even to another display. Its position survives restarts. Double-click to reset it. Expand the island to see lyrics in the player.
 - **Fine-tune lyric timing.** Enter an offset, adjust it in 100 ms steps or reset it under Lyrics → Time Sync, within the same Settings window.
 - **Fit your screen.** Size the collapsed and expanded island separately and adjust the notch clearance above the expanded controls.
-- **Choose your look.** Use classic black or native Liquid Glass on macOS 26. Switch between day and night modes, with your choice remembered.
+- **Choose your look.** Use classic black or native Liquid Glass for the island. On macOS 26 or later, choose Frosted, Iridescent, Crystal or Clear separately for the island and the capsule. Light and dark capsule backgrounds work on macOS 14 or later.
 - **Launch with your player.** Enable the option to open iiisland when a supported music player starts.
 
 ## Player support
