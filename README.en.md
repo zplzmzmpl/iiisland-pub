@@ -28,8 +28,10 @@ The Settings screenshots are from version 0.8.31.
 See the cover, check a lyric, or skip a track without switching windows. iiisland keeps your music at the top of the screen, compact while you work and ready to expand on hover or click.
 
 - **Follow what is playing.** Works with Apple Music, Spotify, QQ Music and NetEase Cloud Music. Automatically follows the player that most recently started playback, or stays with a player you choose.
-- **Move the lyrics capsule.** Lyrics appear to the left of the collapsed island by default. Enable dragging under Lyrics → Display Position to move the capsule, even to another display. Its position survives restarts. Double-click to reset it. Expand the island to see lyrics in the player.
-- **Fine-tune lyric timing.** Enter an offset, adjust it in 100 ms steps or reset it under Lyrics → Time Sync, within the same Settings window.
+- **Choose where lyrics appear.** The default is a separate capsule to the left of the island. Enable Unobstructed Mode (无遮挡模式) under Lyrics → Display Position to show a line between the artwork and the visualizer. Lyrics move into the player when you expand the island. If space is tight, the capsule returns temporarily. A physical camera notch can obscure the text.
+- **Choose a display.** Island → Display defaults to the built-in screen. Auto prefers an external display. Lyrics follow the island and the capsule keeps its relative position. Enable dragging to move the capsule within that screen. Double-click to reset its position.
+- **Adjust timing per song.** Under Lyrics → Time Sync, enter an offset or adjust it in 100 ms steps. iiisland remembers each song’s offset separately for each player, even after a restart. Reset affects only the current song.
+- **Customize the capsule.** Pick one of six text colors or enter a six-digit HEX code. Unobstructed Mode preserves your capsule position and appearance settings.
 - **Fit your screen.** Size the collapsed and expanded island separately and adjust the notch clearance above the expanded controls.
 - **Choose your look.** Use classic black or native Liquid Glass for the island. On macOS 26 or later, choose Frosted, Iridescent, Crystal or Clear separately for the island and the capsule. Light and dark capsule backgrounds work on macOS 14 or later.
 - **Launch with your player.** Enable the option to open iiisland when a supported music player starts.
