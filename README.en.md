@@ -31,7 +31,8 @@ See the cover, check a lyric, or skip a track without switching windows. iiislan
 - **Choose where lyrics appear.** The default is a separate capsule to the left of the island. Enable Unobstructed Mode (无遮挡模式) under Lyrics → Display Position to show a line between the artwork and the visualizer. Lyrics move into the player when you expand the island. If space is tight, the capsule returns temporarily. A physical camera notch can obscure the text.
 - **Choose a display.** Island → Display defaults to the built-in screen. Auto prefers an external display. Lyrics follow the island and the capsule keeps its relative position. Enable dragging to move the capsule within that screen. Double-click to reset its position.
 - **Adjust timing per song.** Under Lyrics → Time Sync, enter an offset or adjust it in 100 ms steps. iiisland remembers each song’s offset separately for each player, even after a restart. Reset affects only the current song.
-- **Customize the capsule.** Pick one of six text colors or enter a six-digit HEX code. Unobstructed Mode preserves your capsule position and appearance settings.
+- **Customize text colors.** Choose black, white or a six-digit HEX color separately for the island, lyric capsule and Lock Screen card. The island and card also have separate glass tint and opacity settings.
+- **See lyrics on the Lock Screen.** Preview and enable the card under Settings → Lock Screen. It is off by default and compatibility varies by macOS version. When enabled, anyone can see artwork, track details and lyrics and use available playback controls before unlocking the Mac.
 - **Fit your screen.** Size the collapsed and expanded island separately and adjust the notch clearance above the expanded controls.
 - **Choose your look.** Use classic black or native Liquid Glass for the island. On macOS 26 or later, choose Frosted, Iridescent, Crystal or Clear separately for the island and the capsule. Light and dark capsule backgrounds work on macOS 14 or later.
 - **Launch with your player.** Enable the option to open iiisland when a supported music player starts.
@@ -47,7 +48,9 @@ See the cover, check a lyric, or skip a track without switching windows. iiislan
 
 Lyrics use online services, available embedded lyrics and a local cache. Availability and sync accuracy vary by track and provider. Start a song in QQ Music or NetEase Cloud Music before connecting for the first time.
 
-An optional setting under Player connects browsers, video players and other apps that publish a macOS media session. It is off by default. Playing music takes priority; other media does not request lyrics, and available controls depend on the source and macOS version.
+Under Settings → Player → Other Media, enable other media apps to see tracks shared by browsers and local players through macOS. Supported music clients take priority while playing. If artwork is missing, iiisland asks macOS for it once. Controls depend on the source and macOS version.
+
+You can separately enable lyrics for other music sources. Once track information has stabilized, iiisland may send the title, artist and duration to online lyrics services and download missing artwork from a high-confidence match. Some videos may be mistaken for songs. Both options are off by default.
 
 ## Download and install
 
@@ -59,7 +62,7 @@ Requires an **Apple Silicon (arm64) Mac running macOS 14 or later**. An Intel in
 2. Open the DMG and drag `iiisland.app` into the adjacent `Applications` folder.
 3. Launch iiisland from Applications and play a song in your music player.
 
-In 0.8.35 or later, click the icon in the **Software Update** row under **Settings → About**. Enable **Auto Updates (自动更新)** to check for a new version once a day in the background. You confirm the download and installation. In 0.8.34, the **Check for Updates** button is also under **About**. In 0.8.28 through 0.8.33, it is beside the version number in Settings. For earlier versions, quit iiisland and replace it with the app from the DMG.
+In 0.8.35 or later, click the icon in the **Software Update** row under **Settings → About**. Starting with 0.9.2, **Auto Updates (自动更新)** is on by default. Upgrades preserve your choice. Hover over the question mark to learn about daily background checks. You confirm downloads and installation. In 0.8.34, the **Check for Updates** button is also under **About**. In 0.8.28 through 0.8.33, it is beside the version number in Settings. For earlier versions, quit iiisland and replace it with the app from the DMG.
 
 **First launch:** The installer uses an ad-hoc local signature and has not been Developer ID signed or notarized by Apple. macOS may block the first launch. Apple Music or Spotify may request Automation permission on first connection. Reading media information from QQ Music and NetEase Cloud Music does not require Accessibility or Screen Recording permission.
 
