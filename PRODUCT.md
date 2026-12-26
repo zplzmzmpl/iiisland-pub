@@ -18,11 +18,11 @@ The site is Chinese-first. An English README exists, but the landing page speaks
 
 ## Product Purpose
 
-iiisland is a macOS menu-bar/notch app that puts playback controls and synced lyrics at the top of the screen, so the current song stays visible without leaving the work in front of you. The public site exists to make that experience legible in one visit and to send the visitor to the latest GitHub release. Success is a visitor who understands "收起时轻巧陪伴，展开时完整控制" and then downloads the app.
+iiisland is a music companion for macOS. It keeps playback controls and synced lyrics within sight while you work and can show them on the Lock Screen. The site lets visitors try these interactions and download the latest release from GitHub.
 
 ## Positioning
 
-The product's own mechanism: the Mac's top edge becomes the music surface. Artwork, title, transport, seek, volume, and the current lyric share one island that is a small capsule when idle and a full player when opened; the lyric can sit beside the collapsed island and move into the panel when expanded. It follows whichever supported player started most recently and can be pinned to one source. A neighboring media controller can copy a floating mini-player; it cannot truthfully claim the notch, the two-position lyric, or the same macOS-native integration.
+iiisland is a native Mac music companion. Show how it keeps music close while someone writes, moves between displays or locks their Mac. Lead with the desktop and real screenshots, then playback, synced lyrics, the optional Lock Screen card, sources, customization and installation.
 
 ## Operating Context
 
@@ -31,7 +31,7 @@ The product's own mechanism: the Mac's top edge becomes the music surface. Artwo
 - The build is ad-hoc signed and not notarized, so first launch may be blocked by Gatekeeper; the release page ships SHA-256 checksums.
 - Lyrics come from online services, embedded lyrics, and a local cache; availability and sync accuracy vary by track and source.
 - QQ 音乐 and 网易云音乐 depend on the system media focus for transport; volume/shuffle/repeat are not available there.
-- The landing page includes a no-audio interactive demo of opening, transport, seek, volume, fixed glass capsule with selectable text color and editable transparency, hover auto-hide, player switching, and auto-detect.
+- The silent demo shares a timeline across the desktop, draggable lyrics and Lock Screen. The Lock Screen card was introduced in 0.9.2, is disabled by default and depends on system compatibility.
 - Visitors may arrive on a phone or a non-Mac to evaluate the product, even though the app itself is Mac-only.
 
 ## Capabilities and Constraints
@@ -42,23 +42,21 @@ Site constraints:
 
 - Pure static HTML, CSS, and JavaScript. No framework, no build step, no package manager. Cloudflare Pages serves `website/` directly from `main`.
 - No external fonts, analytics, or third-party runtime. System font stacks only.
-- The blue download block at the end of the page is retained.
 - The page must keep working without JavaScript for reading, FAQ, and download links, and must respect `prefers-reduced-motion`.
-- Demo songs, lyrics, and covers are original synthetic content; no audio is played. The page must not present itself as an app screenshot or fabricate app UI evidence.
+- Interactive demos use illustrative content and play no audio. Keep native screenshots distinguishable from simulated scenes.
 
 ## Brand Commitments
 
 - Name: **iiisland** (lowercase, three i's). Chinese voice: quiet, precise, slightly poetic; short declarative lines rather than marketing hype.
 - The existing app icon is a black-and-white ink illustration of a person listening with headphones; it is the only real brand artwork on hand and may be used at larger scale if it serves the page.
-- The blue download panel is an explicit constraint.
 - The app is open-source-adjacent but the application source is private; the site links to the public repository for releases, issues, and credits (boring.notch, LyricsX).
 - No fabricated customers, testimonials, download counts, awards, or performance benchmarks.
 
 ## Evidence on Hand
 
-- `website/assets/app-icon.png` — 1024×1024 ink illustration with transparency.
-- The bilingual READMEs show real screenshots of the expanded and collapsed island, plus Settings screenshots from 0.8.31.
-- Real product copy in `README.md` and the existing `website/index.html`: feature descriptions, support matrix, FAQ, install steps, version `0.8.27 · build 36`.
+- `website/assets/brand/app-icon.png` — 1024×1024 ink illustration with transparency.
+- The bilingual READMEs show real screenshots of the expanded and collapsed island, plus the island, lyrics, player and Lock Screen settings.
+- Real product copy in `README.md` and the existing `website/index.html`: feature descriptions, support matrix, FAQ, install steps, release information.
 - Interactive demo content: three original tracks and four lyric lines each, all authored for the page.
 
 ## Product Principles

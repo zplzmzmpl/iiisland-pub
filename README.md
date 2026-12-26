@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/AppIcon.png" width="112" alt="iiisland 应用图标"></p>
+<p align="center"><img src="website/assets/brand/app-icon.png" width="112" alt="iiisland 应用图标"></p>
 <h1 align="center">iiisland</h1>
 <p align="center">音乐，在抬眼之间。<br>把播放控制与同步歌词，留在 Mac 屏幕顶部。</p>
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
@@ -8,20 +8,20 @@
 
 | 展开 | 收起 |
 | --- | --- |
-| ![展开的灵动岛，显示歌曲信息和播放控制](assets/IMG_20261120_170358.png) | ![收起的灵动岛和左侧歌词胶囊](assets/IMG_20261120_170454.png) |
+| ![展开的灵动岛，显示歌曲信息和播放控制](website/assets/screenshots/desktop-open.webp) | ![收起的灵动岛和左侧歌词胶囊](website/assets/screenshots/desktop-closed.webp) |
 
 <details>
 <summary>查看设置界面</summary>
 
-设置截图取自 0.8.31。
-
 | 灵动岛 | 歌词 | 播放器 |
 | --- | --- | --- |
-| ![灵动岛](assets/CleanShot%202026-11-20%20at%2015.14.37%402x.png) | ![歌词](assets/CleanShot%202026-11-20%20at%2015.16.26%402x.png) | ![播放器](assets/CleanShot%202026-11-20%20at%2015.16.40%402x.png) |
+| ![灵动岛](website/assets/screenshots/island-setting.webp) | ![歌词](website/assets/screenshots/lyrics-setting.webp) | ![播放器](website/assets/screenshots/players-setting.webp) |
+
+![锁屏卡片设置与预览](website/assets/screenshots/lock-screen.webp)
 
 </details>
 
-[在官网试用](https://iiisland.pages.dev)：展开与收起、切歌、调节进度与音量；还可切换播放器查看支持能力，在胶囊歌词区选择字体颜色、拖动或输入透明度，并悬停歌词体验自动隐身。尺寸展示以自动循环动效说明收起与展开的宽高可自由调整，无需操作。电脑可操作播放演示和透明度，手机可选择胶囊字体；网页不播放音频。
+[在官网试用](https://iiisland.pages.dev)。在模拟桌面展开或收起面板、切歌、调整进度，也可以打开「实机截图」查看 Mac 上的实际效果。试着拖动歌词胶囊、切换岛内歌词、按 100 毫秒逐曲校时，再到锁屏卡片接着控制同一首歌。网页仅作无声演示。
 
 ## 抬眼看歌词，伸手控音乐
 

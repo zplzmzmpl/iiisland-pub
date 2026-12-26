@@ -1,275 +1,468 @@
 (() => {
   'use strict';
-  const tracks = [
-    { title:'慢一点，也没关系', cover:'window', word:'窗边<br>电台', duration:128, lines:['让城市的声音，轻一点','把时间，留给喜欢的旋律','慢一点，也没关系','这一首，陪你走完今天'] },
-    { title:'留一扇窗给风', cover:'wind', word:'一扇<br>窗', duration:154, lines:['午后的风，翻过这一页','把今天的心事，轻轻放在窗边','留一扇窗，让音乐经过','下一站，还是喜欢的晴天'] },
-    { title:'夜色慢慢', cover:'night', word:'夜色<br>慢慢', duration:142, lines:['街灯把影子，拉长一点','沿着旋律，走过这条街','夜色慢慢，心事也慢慢','等最后一盏灯，为你亮着'] }
-  ];
-  const players = { apple:'Apple Music', spotify:'Spotify', qq:'QQ 音乐', netease:'网易云音乐' };
-  const state = { track:0, playing:true, time:28, volume:65, open:true, player:'apple', auto:true };
   const $ = selector => document.querySelector(selector);
-  const $$ = selector => [...document.querySelectorAll(selector)];
-  const timeLabel = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-  const track = () => tracks[state.track];
-  const lineIndex = () => Math.min(3, Math.floor(state.time / (track().duration / 4)));
-  const lyric = () => track().lines[lineIndex()];
-  let hoverTimer;
-  let hoverSuppressed = false;
-  let previousVolume = 65;
+  const all = selector => [...document.querySelectorAll(selector)];
+  const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const nav = $('.nav');
+  function menu(open) {
+    nav.toggleAttribute('data-open', open);
+    $('.menu-toggle').setAttribute('aria-expanded', open);
+  }
+  $('.menu-toggle').onclick = () => menu(!nav.hasAttribute('data-open'));
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.menu-toggle')) menu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.hasAttribute('data-open')) {
+      menu(false);
+      $('.menu-toggle').focus();
+    }
+  });
 
-  function announce(message) { $('#demo-announcement').textContent = message; }
-  function setText(binding, value) { $$(`[data-bind="${binding}"]`).forEach(el => { if(el.textContent !== value) el.textContent=value; }); }
-  function syncTimeline() {
-    const current = track();
-    const currentLyric = lyric();
-    setText('elapsed',timeLabel(state.time));
-    setText('duration',timeLabel(current.duration));
-    setText('lyric',currentLyric);
-    setText('capsule',currentLyric);
-    $$('.capsule').forEach(el => el.setAttribute('aria-hidden',String(state.open)));
-    $$('.seek').forEach(el => {
-      el.max=current.duration;
-      if(document.activeElement!==el) el.value=Math.floor(state.time);
-      el.style.setProperty('--fill',`${Math.min(100,Math.max(0,state.time/current.duration*100))}%`);
-      el.setAttribute('aria-valuetext',`${timeLabel(state.time)}，共 ${timeLabel(current.duration)}`);
+  // One silent timeline across desktop, lyric placement and lock screen.
+  const tracks = [
+    {title:'落日来信', artist:'暮色电台', duration:248,
+      lines:['云落在远山的肩上','湖面亮起一盏灯','把晚风写进给你的信里','寄往海的另一边']},
+    {title:'留一扇窗给风', artist:'午后信号', duration:214,
+      lines:['午后的风翻过这一页','把心事轻轻放在窗边','留一扇窗让音乐经过','下一站还是晴天']},
+    {title:'天色慢慢', artist:'山间来客', duration:196,
+      lines:['街灯把影子拉长一点','沿着旋律走过这条街','天色慢慢暗了下来','等最后一盏灯为你亮着']}
+  ];
+  let index = 0, time = 86, playing = !reduced.matches;
+  const offsets = tracks.map(() => 0);
+  const clock = n => Math.floor(n/60) + ':' + String(Math.floor(n%60)).padStart(2,'0');
+  const panel = $('#hero-panel');
+  const lock = $('#lock-panel');
+  lock.replaceChildren(...[...panel.children].map(node => node.cloneNode(true)));
+  lock.querySelector('.fold').remove();
+  const fields = {};
+  for (const node of all('[data-field]')) (fields[node.dataset.field] ??= []).push(node);
+  function write(key, value) {
+    fields[key].forEach(node => {if (node.textContent !== value) node.textContent = value;});
+  }
+  function fill(range) {
+    range.style.setProperty('--fill', range.value / range.max * 100 + '%');
+  }
+  function updateLine() {
+    const track = tracks[index];
+    const position = Math.max(0,time + offsets[index]/1000);
+    write('line', track.lines[Math.floor(position / 8) % track.lines.length]);
+  }
+  function updateTime() {
+    updateLine();
+    const track = tracks[index];
+    write('time', clock(time));
+    for (const seek of all('.seek')) {
+      seek.max = track.duration;
+      seek.value = Math.floor(time);
+      seek.setAttribute('aria-valuetext', clock(time) + '，共 ' + clock(track.duration));
+      fill(seek);
+    }
+  }
+  function change(delta) {
+    index = (index + tracks.length + delta) % tracks.length;
+    if (delta) time = 0;
+    const track = tracks[index];
+    write('title', track.title);
+    write('artist', track.artist);
+    write('duration', clock(track.duration));
+    $('output').value = offsets[index] + ' ms';
+    updateTime();
+  }
+  function play(on) {
+    playing = on;
+    document.body.classList.toggle('paused', !on);
+    all('[data-control=play]').forEach(btn => {
+      btn.setAttribute('aria-label', on ? '暂停演示' : '播放演示');
+      btn.querySelector('use').setAttribute('href', on ? '#pause' : '#play');
     });
   }
+  for (const button of all('[data-control]')) {
+    button.onclick = () => {
+      const action = button.dataset.control;
+      if (action === 'play') play(!playing);
+      else change(action === 'next' ? 1 : -1);
+    };
+  }
+  for (const seek of all('.seek')) {
+    seek.oninput = () => { time = Number(seek.value); updateTime(); };
+  }
+  play(playing);
+  change(0);
+  setInterval(() => {
+    if (!playing || document.hidden || $('.seek:active')) return;
+    time = Math.round(time*10 + 1) / 10;
+    if (time >= tracks[index].duration) change(1);
+    else if (Number.isInteger(time)) updateTime();
+    else updateLine();
+  }, 100);
 
-  function render() {
-    const current = track();
-    setText('title',current.title);
-    setText('source',`${players[state.player]} · ${state.auto ? '自动模式' : '手动模式'}演示`);
-    $$('[data-cover]').forEach(el=>{ el.dataset.cover=current.cover; });
-    $$('[data-bind="cover-word"]').forEach(el=>{el.innerHTML=current.word;});
-    $$('.music-island').forEach(el=>{
-      el.classList.toggle('is-open',state.open);
-      el.classList.toggle('is-paused',!state.playing);
-      const content=el.querySelector('.island-content');
-      content.inert=!state.open;
-      content.setAttribute('aria-hidden',String(!state.open));
-      const closed=el.querySelector('.closed-trigger');
-      closed.inert=state.open;
-      closed.setAttribute('aria-hidden',String(state.open));
-      closed.setAttribute('aria-expanded',String(state.open));
-    });
-    $$('.compact-island').forEach(el=>el.classList.toggle('is-paused',!state.playing));
-    $$('[data-action="play"]').forEach(el=>{
-      el.setAttribute('aria-label',state.playing?'暂停演示':'播放演示');
-      el.setAttribute('aria-pressed',String(state.playing));
-      el.classList.toggle('is-paused',!state.playing);
-      el.querySelector('.play-shape').setAttribute('d',state.playing?'M8 5v14M16 5v14':'M7 4l13 8-13 8Z');
-    });
-    $$('[data-action="mute"]').forEach(el=>{
-      el.setAttribute('aria-pressed',String(state.volume===0));
-      el.setAttribute('aria-label',state.volume===0?'取消演示静音':'静音演示');
-      el.parentElement.classList.toggle('is-muted',state.volume===0);
-    });
-    $$('.volume').forEach(el=>{el.value=state.volume;el.style.setProperty('--fill',`${state.volume}%`);el.setAttribute('aria-valuetext',`${state.volume}%`);});
-    $$('[data-action="toggle"]').forEach(el=>el.setAttribute('aria-expanded',String(state.open)));
-    const expandLabel=$('#expand .label');
-    if(expandLabel) expandLabel.textContent=state.open?'收起面板':'展开面板';
-    $$('[data-player]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.player===state.player)));
-    $('#selected-player').textContent=players[state.player];
-    const partial=['qq','netease'].includes(state.player);
-    $$('.volume,[data-action="mute"]').forEach(el=>{el.disabled=partial;});
-    const setCapability=(el,text,status)=>{el.textContent=text;el.dataset.state=status;};
-    setCapability($('#playback-capability'),partial?'依系统媒体焦点':'支持',partial?'partial':'yes');
-    setCapability($('#extra-capability'),partial?'暂不支持':'支持',partial?'no':'yes');
-    $('#player-note').textContent=partial?'首次使用时，请先在播放器内播放歌曲。播放、切歌与进度控制取决于系统媒体焦点和可用能力。':'首次连接时，macOS 可能请求自动化授权。';
-    $('#detection-note').textContent=state.auto?'应用内优先跟随最近开始播放的来源，全部暂停时保留当前来源。':`手动模式固定为 ${players[state.player]}，不会被其他播放器切走。`;
-    $$('.icon-button').forEach(el=>{el.title=el.getAttribute('aria-label');});
-    syncTimeline();
+  // The same native spring drives the interactive desktop and the screenshot.
+  // Preserve velocity on a change of direction. No frames run while at rest.
+  function spring(draw) {
+    const omega = Math.sqrt(220 - 12 * 12);
+    let progress = 0, velocity = 0, target = 0, frame, previousTime;
+    function advance(now) {
+      const dt = Math.max(0,now-previousTime)/1000;
+      previousTime = now;
+      const x = progress-target, b = (velocity+12*x)/omega;
+      const decay = Math.exp(-12*dt), c = Math.cos(omega*dt), s = Math.sin(omega*dt);
+      progress = target + decay*(x*c + b*s);
+      velocity = decay*(velocity*c - (12*b + omega*x)*s);
+      if (reduced.matches || (Math.abs(progress-target)<.001 && Math.abs(velocity)<.02)) {
+        progress = target;
+        velocity = 0;
+        frame = null;
+      } else {
+        frame = requestAnimationFrame(advance);
+      }
+      draw(progress);
+    }
+    draw(0);
+    return open => {
+      target = Number(open);
+      if (!frame) {
+      previousTime = performance.now();
+      advance(previousTime);
+    }
+    };
   }
 
-  function setOpen(open, suppress=false) {
-    const openedFromTrigger=open&&document.activeElement?.closest('.closed-trigger');
-    const focusTarget=!open ? document.activeElement.closest('.music-island')?.querySelector('.closed-trigger') : null;
+  // IslandShape, in Mac points. The shoulders remain attached at y = 0.
+  function islandPath(p, center, scale, height = (33+127*p)*scale) {
+    const top = (6+13*p)*scale, bottom = (14+10*p)*scale;
+    const left = center-(124+47*p)*scale, right = 2*center-left;
+    return [
+      'M',left-top,0,'Q',left,0,left,top,'V',height-bottom,
+      'Q',left,height,left+bottom,height,'H',right-bottom,
+      'Q',right,height,right,height-bottom,'V',top,'Q',right,0,right+top,0,'Z'
+    ].join(' ');
+  }
+
+  const display = $('.display');
+  const island = $('.island');
+  const mini = $('.mini');
+  const floatingLine = $('.hero-lyric');
+  const surface = $('.island-mask');
+  const lens = $('.island-surface');
+  const menuBar = $('.menu');
+  let closedHeight, openHeight, progress = 0;
+  function drawHero(p) {
+    progress = p;
+    const height = closedHeight + (openHeight - closedHeight)*p;
+    island.style.setProperty('--open',p);
+    const shape = 'path("' + islandPath(p,190,1,height) + '")';
+    surface.style.clipPath = shape;
+    panel.style.clipPath = shape;
+    floatingLine.style.opacity = 1-clamp(p*5,0,1);
+    lens.style.width = 248 + 94*p + 'px';
+    lens.style.height = height + 'px';
+    lens.style.setProperty('--shoulder',6+13*p+'px');
+    lens.style.setProperty('--curve',14+10*p+'px');
+  }
+  function scalePanel() {
+    const w = display.clientWidth;
+    // Actual reference desktop is 1470 pt. Keep controls usable in close-up.
+    const scale = clamp(w/1470,.765,1);
+    island.style.setProperty('--scale',scale);
+    display.style.setProperty('--ear',scale*130+'px');
+    openHeight = island.offsetHeight;
+    closedHeight = menuBar.offsetHeight/scale;
+    island.style.setProperty('--closed-height',closedHeight+'px');
+    drawHero(progress);
+  }
+  scalePanel();
+  new ResizeObserver(scalePanel).observe(display);
+  const heroSpring = spring(drawHero);
+
+  let hoverOnly = false, heroTimer;
+  function expand(open, preview = false) {
+    clearTimeout(heroTimer);
+    hoverOnly = preview;
+    const moveFocus = island.contains(document.activeElement);
+    island.dataset.open = open;
+    panel.inert = !open;
+    mini.inert = open;
+    floatingLine.inert = open;
+    $('#toggle').textContent = open ? '收起面板' : '展开面板';
+    for (const button of [mini, $('#toggle')]) button.setAttribute('aria-expanded', open);
+    if (moveFocus) (open ? $('.fold') : mini).focus({preventScroll:true});
+    heroSpring(open);
+  }
+  $('.fold').onclick = () => expand(false);
+  mini.onclick = () => expand(true);
+  $('#toggle').onclick = () => expand(panel.inert);
+  $('.secondary').onclick = () => expand(true);
+  island.onpointerenter = e => {
+    clearTimeout(heroTimer);
+    if (panel.inert && e.pointerType === 'mouse') heroTimer = setTimeout(()=>expand(true,true),300);
+  };
+  island.onpointerleave = () => {
+    clearTimeout(heroTimer);
+    if (hoverOnly && !island.matches(':has(:focus-visible)')) heroTimer = setTimeout(()=>expand(false),100);
+  };
+  island.onkeydown = e => {
+    if (e.key !== 'Escape') return;
+    expand(false);
+  };
+  island.onclick = e => {
+    if (e.target.closest('.record') && !e.target.closest('button')) expand(false);
+  };
+
+  function choice(attribute, select) {
+    const buttons = all('button[data-' + attribute + ']');
+    buttons.forEach(button => {
+      button.onclick = () => {
+        buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
+        select(button.dataset[attribute],button);
+      };
+    });
+  }
+  const screenshots = $('#screenshots');
+  const deck = $('.deck');
+  const cards = all('.shot-card');
+  const poster = screenshots.querySelector('img');
+  const dots = cards.map((card,i) => {
+    const dot = document.createElement('button');
+    dot.setAttribute('aria-label',card.dataset.title);
+    dot.onclick = () => showCard(i);
+    $('.dots').append(dot);
+    card.onclick = e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      if (i !== current) return showCard(i);
+      screenshots.showModal();
+      showCard(i);
+    };
+    return dot;
+  });
+  let current = 0;
+  function showCard(index) {
+    const n = cards.length;
+    current = (index+n)%n;
+    cards.forEach((card,i) => {
+      const slot = (i-current+n)%n;
+      const distance = slot > n/2 ? slot-n : slot;
+      card.dataset.position = distance;
+      card.inert = Math.abs(distance)>1;
+      card.tabIndex = distance === 0 ? 0 : -1;
+      card.setAttribute('aria-label', (distance ? '切换到' : '放大查看') + card.dataset.title);
+      dots[i].setAttribute('aria-current', String(!distance));
+    });
+    const active = cards[current];
+    for (const caption of all('.caption')) caption.textContent = active.dataset.title;
+    if (screenshots.open) {
+      poster.src = active.href;
+      poster.alt = active.querySelector('img').alt;
+    }
+  }
+  for (const control of all('[data-step]')) {
+    control.onclick = () => showCard(current + Number(control.dataset.step));
+  }
+  for (const area of [$('#gallery'),screenshots]) {
+    area.addEventListener('keydown', e => {
+      if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      showCard(current+(e.key === 'ArrowLeft' ? -1 : 1));
+      if (e.target.closest('.deck')) cards[current].focus({preventScroll:true});
+      if (e.target.closest('.dots')) dots[current].focus({preventScroll:true});
+    });
+  }
+  for (const surface of [deck,poster]) {
+    let start;
+    surface.onpointerdown = e => {
+      if (e.isPrimary && e.button === 0) start = [e.clientX,e.clientY];
+    };
+    surface.onpointercancel = () => start = null;
+    surface.onpointerup = e => {
+      if (!start || !e.isPrimary) return;
+      const dx = e.clientX-start[0], dy = e.clientY-start[1];
+      start = null;
+      if (Math.abs(dx) < Math.max(36,Math.abs(dy)*1.3)) return;
+      showCard(current + (dx<0 ? 1 : -1));
+      // A swipe can dispatch a synthetic click on the newly active card.
+      const suppress = event => {event.preventDefault();event.stopPropagation();};
+      surface.addEventListener('click',suppress,{capture:true,once:true});
+      setTimeout(()=>surface.removeEventListener('click',suppress,true),300);
+    };
+  }
+  screenshots.querySelector('.close').onclick = () => screenshots.close();
+  screenshots.onclick = e => {if (e.target === screenshots) screenshots.close();};
+  screenshots.onclose = () => cards[current].focus({preventScroll:true});
+  showCard(0);
+
+  const shots = $('.shots');
+  const trigger = $('.focus-trigger');
+  const outline = $('#focus-shell path');
+  const art = $('.focus-art');
+  const thumbnail = $('.focus-thumbnail');
+  const content = $('.focus-content');
+  const spectrum = $('.focus-spectrum');
+  const lyric = $('.focus-lyric');
+  const shadow = $('.focus-shadow');
+  let pinned = false, hoverTimer;
+
+  function drawPanel(p) {
+    // Original @2x capture coordinates in the 1100-unit desktop viewport.
+    // The quadratic shoulders and lower corners follow IslandShape.swift.
+    outline.setAttribute('d',islandPath(p,550,2));
+    const stage = (start, end) => clamp((p-start)/(end-start),0,1);
+    const size = (41+95*p)/136;
+    art.setAttribute('transform', `translate(${318-86*p} ${13+63*p}) scale(${size}) translate(-232 -76)`);
+    const detail = stage(.03,.28);
+    art.setAttribute('opacity',detail);
+    thumbnail.setAttribute('opacity',1-detail);
+    thumbnail.setAttribute('transform',`translate(${318-86*p} ${13+63*p}) scale(${size*136/41}) translate(-318 -13)`);
+    spectrum.setAttribute('opacity',1-stage(0,.35));
+    lyric.setAttribute('opacity',1-stage(0,.22));
+    lyric.setAttribute('transform',`translate(${-26*stage(0,.3)} 0)`);
+    content.setAttribute('opacity',stage(.31,.93));
+    content.setAttribute('transform',`translate(550 0) scale(${.92+.08*p}) translate(-550 0)`);
+    shadow.style.filter = `drop-shadow(0 ${6*p}px ${12*p}px rgb(17 37 58 / ${.18*stage(0,1)}))`;
+  }
+  const focusSpring = spring(drawPanel);
+  function showShot(open) {
     clearTimeout(hoverTimer);
-    state.open=open;
-    hoverSuppressed=suppress;
-    render();
-    if(openedFromTrigger) document.querySelector('.music-island .collapse-button')?.focus({preventScroll:true});
-    if(focusTarget) focusTarget.focus({preventScroll:true});
-  }
-  function changeTrack(delta) {
-    state.track=(state.track+delta+tracks.length)%tracks.length;
-    state.time=0;
-    render();
-    $$('.music-island').forEach(el=>{
-      el.classList.remove('track-change');
-      void el.offsetWidth;
-      el.classList.add('track-change');
-    });
-    announce(`已切换到 ${track().title}`);
-  }
-  document.addEventListener('click',event=>{
-    const target=event.target.closest('[data-action],[data-player]');
-    if(!target) return;
-    if(target.dataset.player) {
-      state.player=target.dataset.player;
-      render();
-      announce(`已选择 ${players[state.player]}`);
-      return;
+    if (open === (shots.dataset.view === 'open')) return;
+    shots.dataset.view = open ? 'open' : 'closed';
+    trigger.setAttribute('aria-expanded',open);
+    for (const button of all('[data-shot]')) {
+      button.setAttribute('aria-pressed',button.dataset.shot === shots.dataset.view);
     }
-    switch(target.dataset.action) {
-      case 'open': setOpen(true);break;
-      case 'close': setOpen(false,true);break;
-      // Only a control inside the island has to suppress hover: the pointer is still
-      // on it. The drawing's text button sits outside, so hovering the notch after it
-      // must open the panel straight away.
-      case 'toggle': setOpen(!state.open,!!target.closest('.music-island'));break;
-      case 'play': state.playing=!state.playing;render();break;
-      case 'next': changeTrack(1);break;
-      case 'previous': changeTrack(-1);break;
-      case 'mute': if(state.volume>0){previousVolume=state.volume;state.volume=0;}else state.volume=previousVolume||65;render();break;
-    }
+    focusSpring(open);
+  }
+  function selectShot(open) {
+    pinned = open;
+    showShot(open);
+  }
+  for (const button of all('[data-shot]')) {
+    button.onclick = () => selectShot(button.dataset.shot === 'open');
+  }
+  trigger.onclick = () => selectShot(shots.dataset.view !== 'open');
+  trigger.onkeydown = e => {if (e.key === 'Escape') selectShot(false);};
+  trigger.onpointerenter = e => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(hoverTimer);
+    if (!pinned) hoverTimer = setTimeout(() => showShot(true), 300);
+  };
+  trigger.onpointerleave = () => {
+    clearTimeout(hoverTimer);
+    if (!pinned) hoverTimer = setTimeout(() => showShot(false), 100);
+  };
+  choice('style', view => $('.looks').dataset.view = view);
+  choice('player', (source, button) => {
+    const full = ['apple','spotify'].includes(source);
+    $('#capabilities').textContent = button.textContent + (full
+      ? ' 支持封面、歌词、播放、切歌、进度、随机与循环。首次连接可能需要自动化授权。'
+      : ' 支持封面与歌词。请先在播放器中播放，播放控制与进度取决于系统媒体焦点，暂不支持随机与循环。');
   });
-  document.addEventListener('input',event=>{
-    const el=event.target;
-    if(el.dataset.action==='seek') {state.time=Number(el.value);syncTimeline();}
-    if(el.dataset.action==='volume') {state.volume=Number(el.value);render();}
-  });
-  $('#auto-detect').addEventListener('change',event=>{state.auto=event.target.checked;render();});
-  $$('.music-island').forEach(el=>{
-    el.addEventListener('pointerenter',event=>{
-      if(event.pointerType!=='mouse') return;
-      clearTimeout(hoverTimer);
-      if(!hoverSuppressed&&!state.open) hoverTimer=setTimeout(()=>setOpen(true),140);
-    });
-    el.addEventListener('pointerleave',event=>{
-      if(event.pointerType!=='mouse') return;
-      clearTimeout(hoverTimer);
-      hoverSuppressed=false;
-      if(!el.querySelector(':focus-visible')) hoverTimer=setTimeout(()=>setOpen(false),300);
-    });
-    el.addEventListener('focusout',()=>{
-      requestAnimationFrame(()=>{
-        if(matchMedia('(hover: hover)').matches&&!el.contains(document.activeElement)&&!el.matches(':hover')) {
-          clearTimeout(hoverTimer);
-          hoverTimer=setTimeout(()=>setOpen(false),300);
-        }
-      });
-    });
 
+  const stage = $('.lyric-stage');
+  const capsule = $('.capsule');
+  // Start the new selection at the current glass position, even mid-flight.
+  // The button itself moves with its description as the two rows resize.
+  const theme = getComputedStyle(document.documentElement);
+  const flow = {
+    duration:parseFloat(theme.getPropertyValue('--flow-time')),
+    easing:theme.getPropertyValue('--flow-curve').trim()
+  };
+  let glide;
+  choice('mode', (mode,button) => {
+    if (mode === stage.dataset.mode) return;
+    const previous = $('button[data-mode="' + stage.dataset.mode + '"] .refraction');
+    const next = button.querySelector('.refraction');
+    stage.dataset.mode = mode;
+    if (!previous || !next || reduced.matches) return;
+    const from = previous.getBoundingClientRect();
+    glide?.cancel();
+    const to = next.getBoundingClientRect();
+    if (!to.width) return;
+    const shift = 'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px)';
+    glide = next.animate({
+      transformOrigin:['top left','top left'],
+      transform:[shift+' scaleX('+from.width/to.width+')','translate(0,0) scaleX(1)']
+    },flow);
   });
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&state.open){event.preventDefault();setOpen(false,true);}
-  });
-  // Keep native details as the no-script fallback; animate from the visible height.
-  const faqMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  const faqItems=$$('.faq-list details').map(detail=>({detail,summary:detail.querySelector('summary'),answer:detail.querySelector('.faq-answer'),open:detail.open,animation:null}));
-  function finishFaq(item) {
-    item.animation?.cancel();
-    item.animation=null;
-    item.detail.open=item.open;
-    item.detail.style.height='';
-    item.detail.style.overflow='';
-  }
-  function toggleFaq(item,open) {
-    const from=item.detail.getBoundingClientRect().height;
-    item.animation?.cancel();
-    item.open=open;
-    item.summary.setAttribute('aria-expanded',String(open));
-    item.detail.classList.toggle('is-expanded',open);
-    item.answer.inert=!open;
-    item.answer.setAttribute('aria-hidden',String(!open));
-    if(faqMotion.matches) {finishFaq(item);return;}
-    item.detail.open=true;
-    item.detail.style.height='auto';
-    const to=open?item.detail.getBoundingClientRect().height:item.summary.getBoundingClientRect().height;
-    item.detail.style.height=from+'px';
-    item.detail.style.overflow='hidden';
-    const animation=item.detail.animate({height:[from+'px',to+'px']},{duration:260,easing:'cubic-bezier(.2,.7,.2,1)'});
-    item.animation=animation;
-    animation.onfinish=()=>{if(item.animation===animation) finishFaq(item);};
-  }
-  faqItems.forEach(item=>{
-    item.detail.classList.toggle('is-expanded',item.open);
-    item.summary.setAttribute('aria-expanded',String(item.open));
-    item.answer.inert=!item.open;
-    item.answer.setAttribute('aria-hidden',String(!item.open));
-    item.summary.addEventListener('click',event=>{
+
+  // Keep the disclosure open until its contents have folded away. Reading
+  // the animated height before cancelling lets a second click reverse it.
+  for (const details of all('details')) {
+    const summary = details.querySelector('summary');
+    let fold;
+    summary.addEventListener('click',event => {
+      if (reduced.matches && !fold) return;
       event.preventDefault();
-      const open=!item.open;
-      faqItems.forEach(other=>{if(other!==item&&other.open)toggleFaq(other,false);});
-      toggleFaq(item,open);
+      const opening = !details.open || details.hasAttribute('data-closing');
+      const start = details.getBoundingClientRect().height;
+      fold?.cancel();
+      details.open = true;
+      details.toggleAttribute('data-closing',!opening);
+      const end = opening ? details.getBoundingClientRect().height :
+        summary.getBoundingClientRect().height + 2*details.clientTop;
+      fold = details.animate({height:[start+'px',end+'px']},{...flow,fill:'forwards',duration:reduced.matches ? 0 : flow.duration});
+      fold.onfinish = () => {
+        details.open = opening;
+        details.removeAttribute('data-closing');
+        fold.cancel();
+        fold = null;
+      };
     });
-  });
-  faqMotion.addEventListener('change',()=>faqItems.forEach(finishFaq));
-  // Capsule playgrounds: desktop hover preview + mobile auto-hide demo
-  function setupCapsuleDemo(demo){
-    const live=demo.querySelector('[data-cap-live]');
-    if(!live) return;
-    const fonts=[...demo.querySelectorAll('[data-cap-font]')];
-    fonts.forEach(btn=>btn.addEventListener('click',()=>{
-      fonts.forEach(other=>{
-        const on=other===btn;
-        other.classList.toggle('is-on',on);
-        other.setAttribute('aria-pressed',String(on));
-      });
-      live.dataset.font=btn.dataset.capFont;
-    }));
-    const slider=demo.querySelector('[data-cap-transparency]');
-    const input=demo.querySelector('[data-cap-input]');
-    if(!slider||!input) return;
-    let transparency=Number(slider.value);
-    const apply=value=>{
-      transparency=Math.round(Math.min(100,Math.max(0,value))*10)/10;
-      slider.value=String(transparency);
-      input.value=String(transparency);
-      live.style.setProperty('--cap-a',String(1-transparency/100));
-      slider.style.setProperty('--fill',transparency+'%');
-      slider.setAttribute('aria-valuetext',transparency+'% 透明度');
-    };
-    const commit=()=>{
-      const value=input.value.trim()===''?NaN:Number(input.value);
-      apply(Number.isFinite(value)?value:transparency);
-    };
-    slider.addEventListener('input',()=>apply(Number(slider.value)));
-    input.addEventListener('change',commit);
-    input.addEventListener('blur',commit);
-    input.addEventListener('keydown',event=>{
-      if(event.key==='Enter'){event.preventDefault();commit();input.blur();}
-      if(event.key==='Escape'){event.preventDefault();input.value=String(transparency);input.blur();}
-    });
-    apply(transparency);
   }
-  $$('[data-cap-demo]').forEach(setupCapsuleDemo);
-  let lastTick=performance.now();
-  const playbackTick=setInterval(()=>{
-    const now=performance.now();
-    const elapsed=Math.min(1.5,(now-lastTick)/1000);
-    lastTick=now;
-    if(!state.playing||document.hidden) return;
-    state.time+=elapsed;
-    if(state.time>=track().duration) changeTrack(1);
-    else syncTimeline();
-  },500);
-  document.addEventListener('visibilitychange',()=>{lastTick=performance.now();});
-  window.addEventListener('pagehide',()=>clearInterval(playbackTick),{once:true});
-  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('arrive');observer.unobserve(entry.target);}});
-    },{threshold:.12});
-    $$('.size-showcase').forEach(el=>observer.observe(el));
-    // Mobile scroll reveals (mobile.css only). The html class gates the
-    // hidden state, so without JavaScript everything stays visible.
-    if(matchMedia('(max-width: 760px)').matches) {
-      document.documentElement.classList.add('reveal-ready');
-      const revealer=new IntersectionObserver(entries=>{
-        entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('arrive');revealer.unobserve(entry.target);}});
-      },{threshold:.06,rootMargin:'0px 0px -5% 0px'});
-      $$('.section,.download').forEach(el=>revealer.observe(el));
+  const alpha = $('#alpha');
+  alpha.oninput = () => {
+    fill(alpha);
+    capsule.style.setProperty('--opacity', 1 - alpha.value/100);
+    capsule.style.setProperty('--frost',(100-alpha.value)*.18 + 'px');
+  };
+  alpha.oninput();
+  $('#ink').onclick = e => {
+    e.currentTarget.setAttribute('aria-pressed', capsule.classList.toggle('dark'));
+  };
+  for (const button of all('[data-adjust]')) {
+    button.onclick = () => {
+      const delta = Number(button.dataset.adjust);
+      offsets[index] = delta ? offsets[index] + delta : 0;
+      $('output').value = offsets[index] + ' ms';
+      updateTime();
+    };
+  }
+  function draggableLine(line, area, bottom) {
+    let drag;
+    function move(x,y) {
+      const halfW = line.offsetWidth/2 + 5, halfH = line.offsetHeight/2 + 5;
+      const height = bottom.offsetTop;
+      line.style.left = clamp(x,halfW,area.clientWidth-halfW)+'px';
+      line.style.top = clamp(y,halfH,height-halfH)+'px';
     }
+    function fit() {
+      if (line.offsetWidth && line.style.left) move(line.offsetLeft,line.offsetTop);
+    }
+    function reset() {line.style.left = line.style.top = '';}
+    line.ondblclick = reset;
+    line.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      line.setPointerCapture(e.pointerId);
+      drag = {x:e.clientX-line.offsetLeft, y:e.clientY-line.offsetTop};
+    };
+    line.onpointermove = e => {
+      if (drag && line.hasPointerCapture(e.pointerId)) move(e.clientX-drag.x,e.clientY-drag.y);
+    };
+    line.onlostpointercapture = () => drag = null;
+    line.onkeydown = e => {
+      const steps = {ArrowUp:[0,-10],ArrowDown:[0,10],ArrowLeft:[-10,0],ArrowRight:[10,0]};
+      if (e.key === 'Home') reset();
+      else if (steps[e.key]) {
+        const [x,y] = steps[e.key];
+        move(line.offsetLeft+x,line.offsetTop+y);
+      } else return;
+      e.preventDefault();
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(area);
+    observer.observe(line);
+    return reset;
   }
-  // 胶囊歌词与岛体的演示循环只在进入视口时播放，离开即冻结
-  const loopSections=$$('.m-capsule-sec,.m-appear-sec');
-  if(loopSections.length&&'IntersectionObserver' in window){
-    document.documentElement.classList.add('motion-ready');
-    const loopObserver=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>entry.target.classList.toggle('is-live',entry.isIntersecting));
-    },{rootMargin:'80px 0px'});
-    loopSections.forEach(el=>loopObserver.observe(el));
-  }
-  render();
+  $('#reset').onclick = draggableLine(capsule,stage,$('.lyric-tools'));
+  draggableLine(floatingLine,display,$('.demo-hint'));
 })();

@@ -13,6 +13,7 @@ iiisland 使用或改编了以下项目的成果。本公开发布仓库不改�
 | [MxIris-LyricsX-Project / LyricsKit](https://github.com/MxIris-LyricsX-Project/LyricsKit) | MPL-2.0, 1.8.3, commit 6f071990d0c9c6f48d29284db805990bffb912ed | Lyric parsing, provider access and adapted provider logic |
 | [MxIris-LyricsX-Project / MusicPlayer](https://github.com/MxIris-LyricsX-Project/MusicPlayer) | MPL-2.0, 1.8.5; source reference only | Apple Music and Spotify scripting definitions; the MusicPlayer product is not linked |
 | [Innei / YohakuCompanion](https://github.com/Innei/YohakuCompanion) | MIT, copyright © 2025 Innei; reference commit 470bc72ae78b2465c1ddfb8fcb48f1fff63040b1 | Reference for the JXA MediaRemote bridge; its MIT notice is retained in the bundled resource |
+| [dashersw / liquid-glass-js](https://github.com/dashersw/liquid-glass-js/blob/83ac222371ed74c142f864f800a47cd197f72dc2/src/container.js) | MIT, © 2025 Armagan Amcalar and Mitchell Bagot | WebGL refraction for the website. The adapted shader and license are in [glass.js](website/glass.js). |
 
 QQ Music and NetEase Cloud Music integration uses a private macOS system media interface through the system script host. Compatibility depends on macOS and the player publishing a media session. The animated playback indicator is a visual animation and does not analyze audio.
 
