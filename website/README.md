@@ -57,6 +57,8 @@ Cloudflare Pages 仅保留正式项目 `iiisland`，连接 GitHub 仓库 `zplzmz
 
 关闭 JavaScript 后仍可阅读说明、FAQ 和下载链接；遵循系统减少动态效果。无外部字体、统计脚本或第三方运行时。
 
+样式表和脚本的链接带有文件 SHA-256 的前十位作为版本标记。更新这些文件时，同步更新 `index.html` 和 `404.html` 对应链接的 `?v=`，防止旧缓存与新版页面混用。
+
 ### 自动同步版本
 
 公开 Release 发布后，GitHub Actions 读取 GitHub 当前标记为 latest 的正式版本，更新首页的版本号、构建号和对应的更新说明链接。只有内容变化时才提交首页，之后由现有 Cloudflare Pages Git 集成部署。发布页保存更新说明和校验文件，中英文安装指南直接引用发布页。
