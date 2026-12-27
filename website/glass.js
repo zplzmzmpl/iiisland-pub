@@ -255,7 +255,8 @@
   }
 
   const wallpaper = new Image();
-  let dusk;
+  const petals = new Image();
+  let dusk, flowers;
   const surfaces = new Map();
   const hero = document.querySelector('.hero') || document.querySelector('main');
   function draw(el) {
@@ -263,9 +264,14 @@
     if (!item || el.inert || !el.offsetWidth || !el.offsetHeight || gl.isContextLost()) return;
     const {stage,canvas,section} = item;
     if (el.matches('.nav nav') && !matchMedia('(max-width:760px)').matches) return;
+    const light = stage?.matches('.paper,.finishes');
+    const backdrop = light ? flowers : dusk;
+    const photo = light ? petals : wallpaper;
     const style = getComputedStyle(el);
     const rect = el.getBoundingClientRect();
-    const box = (stage || section).getBoundingClientRect();
+    // A shared dialog may sit outside the currently visible hero.
+    const area = !stage && section === hero && !hero.offsetWidth ? document.querySelector('.day') : section;
+    const box = (stage || area).getBoundingClientRect();
     const attached = el.matches('.island-surface,.lyric-island');
     const width = stage ? rect.width : el.offsetWidth;
     const height = stage ? rect.height : el.offsetHeight;
@@ -278,14 +284,14 @@
     if (buffer.width < w) buffer.width = Math.max(w,640);
     if (buffer.height < h) buffer.height = Math.max(h,260);
     gl.viewport(0,0,w,h);
-    gl.bindTexture(gl.TEXTURE_2D,stage && dusk ? dusk : sky(section));
+    gl.bindTexture(gl.TEXTURE_2D,stage && backdrop ? backdrop : sky(area));
     let tw = box.width, th = box.height, x = rect.left-box.left, y = rect.top-box.top;
-    if (stage && dusk) {
+    if (stage && backdrop) {
       // Match CSS background-size: cover and each desktop's crop.
       const bg = getComputedStyle(stage);
-      const fit = Math.max(stage.clientWidth/wallpaper.width,stage.clientHeight/wallpaper.height);
-      tw = wallpaper.width*fit;
-      th = wallpaper.height*fit;
+      const fit = Math.max(stage.clientWidth/photo.width,stage.clientHeight/photo.height);
+      tw = photo.width*fit;
+      th = photo.height*fit;
       x += (tw-stage.clientWidth)*parseFloat(bg.backgroundPositionX)/100;
       y += (th-stage.clientHeight)*parseFloat(bg.backgroundPositionY)/100-stage.clientTop;
     } else if (stage) {
@@ -325,7 +331,7 @@
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden','true');
     canvas.className = 'refraction';
-    const stage = el.matches('button') ? null : el.closest('.display,.lyric-stage,.lockscreen');
+    const stage = el.matches('button') ? null : el.closest('.display,.lyric-stage,.lockscreen,.paper,.finishes');
     const section = el.closest('section') || hero;
     surfaces.set(el,{canvas,stage,section,x:-1000,y:-1000});
     // Content outside <summary> is hidden in a closed <details>.
@@ -370,10 +376,39 @@
   }
   for (const el of surfaces.keys()) {
     const target = el.closest('.island') || el;
+    if (el.closest('.mobile-only')) {
+      el.addEventListener('glint', e => illuminate(el,...e.detail));
+    }
     target.addEventListener('pointermove',event => {
       if (event.pointerType === 'mouse' && !reduced.matches) illuminate(el,event.clientX,event.clientY);
     });
     target.addEventListener('pointerleave',() => illuminate(el,-1000,-1000));
+  }
+  // The phone's light scenes reflect the same crop as their flower wallpaper.
+  const phone = matchMedia('(max-width: 760px)');
+  // Only shared sections can have two sets of light colours.
+  phone.addEventListener('change', () => {
+    for (const section of document.querySelectorAll('#gallery,#players,#install')) {
+      if (skies.has(section)) {
+        gl.deleteTexture(skies.get(section));
+        skies.delete(section);
+      }
+    }
+    for (const el of surfaces.keys()) draw(el);
+  });
+  function loadPetals() {
+    if (phone.matches && !petals.src && document.querySelector('.paper')) {
+      petals.src = 'assets/wallpapers/petals.webp';
+    }
+  }
+  petals.onload = () => {
+    try { flowers = texture(petals); }
+    catch { return; }
+    for (const [el,item] of surfaces) if (item.stage?.matches('.paper,.finishes')) draw(el);
+  };
+  if (window.location.protocol !== 'file:') {
+    loadPetals();
+    phone.addEventListener('change', loadPetals);
   }
   wallpaper.onload = () => {
     try { dusk = texture(wallpaper); }

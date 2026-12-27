@@ -4,13 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="iiisland 是为 macOS 设计的轻量音乐伴侣。在桌面与锁屏查看同步歌词、控制播放，支持 Apple Music、Spotify、QQ 音乐与网易云音乐。">
+  <meta name="theme-color" media="(max-width: 760px)" content="#f3f7ff">
   <meta name="theme-color" content="#080912">
   <title>iiisland — 音乐，在抬眼之间。</title>
   <link rel="canonical" href="https://iiisland.pages.dev/">
   <link rel="icon" href="assets/brand/icon.png">
   <link rel="preload" as="image" href="assets/wallpapers/dusk.jpg">
-  <link rel="stylesheet" href="style.css?v=a96bb18091">
-  <link rel="stylesheet" href="mobile.css?v=88fd8de45f" media="(max-width: 760px)">
+  <link rel="stylesheet" href="style.css?v=a96bb18091" media="not all and (max-width: 760px)">
+  <style media="not all and (max-width: 760px)">.mobile-only {display:none!important}</style>
+  <link rel="stylesheet" href="mobile.css?v=7d0267d781" media="(max-width: 760px)">
   <noscript><style>
     .gallery-controls,.dots,.focus-trigger,.nav .menu-toggle,.transport button,.fold,.demo-hint,.lyric-tools,.segmented,.sources button::after {display:none!important}
     .deck {display:grid;grid-template-columns:1fr 1fr;gap:16px;height:auto}
@@ -20,9 +22,16 @@
     #experience .mode-note {display:block;position:static;opacity:1;visibility:visible;transform:none}
     .lyric-options p {text-align:left}
     .lyric-options button {justify-content:start}
+    #motion,#copy,.cursor,.scene-caption,.gallery-note {display:none!important}
+    @media (max-width:760px) {
+      .lockcard,.style .frame {display:none!important}
+      .shot-card {opacity:1!important;filter:none!important}
+      .deck {margin-inline:5%}
+    }
   </style></noscript>
-  <script defer src="script.js?v=58af12b198"></script>
-  <script defer src="glass.js?v=aecaf51f69"></script>
+  <script defer src="mobile.js?v=3a13ff7990"></script>
+  <script defer src="script.js?v=4e84a893c9"></script>
+  <script defer src="glass.js?v=982d72344a"></script>
 </head>
 <body id="top">
   <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -100,8 +109,91 @@
       </div>
     </section>
 
+    <section class="mobile-only day">
+      <header class="glass">
+        <div class="brand">
+          <img src="assets/brand/icon.png" alt="" />
+          iiisland
+        </div>
+        <button id="motion" aria-label="暂停所有演示">
+          <svg><use href="#pause" /></svg>
+        </button>
+        <a href="#install">获取 Mac 版</a>
+      </header>
+      <h1>
+        切歌，
+        <br />
+        <span>不用切窗口。</span>
+      </h1>
+      <p>
+        在 Mac 上写作时，抬眼就能看歌词。
+        <br />
+        指针移到屏幕顶部，就能切换歌曲。
+      </p>
+      <figure
+        class="frame glass"
+        role="img"
+        aria-label="无声演示，播放面板在文稿上方自动展开，切到下一首歌后收起。"
+      >
+        <div class="desktop paper" aria-hidden="true">
+          <div class="mock">
+            <div class="window">
+              <div class="bar">
+                <i class="lights"></i>
+                山野手记.txt
+              </div>
+              <h3>写在日落之前</h3>
+              <div class="text">
+                翻过山坡，湖面忽然亮了起来。
+                <br />
+                我们坐在岸边，听完了那首歌。
+                <i class="caret"></i>
+              </div>
+            </div>
+            <div class="island">
+              <div class="mask">
+                <glass-surface class="island-surface"></glass-surface>
+                <div class="meter"><b></b><b></b><b></b><b></b></div>
+                <div class="art">
+                  <img src="assets/brand/icon.png" alt="" />
+                  <img src="assets/players/Spotify.png" alt="" />
+                </div>
+                <div class="details">
+                  <div class="info">
+                    <strong>落日来信</strong>
+                    <div class="artist">暮色电台</div>
+                    <div class="words"><span>把晚风写进给你的信里</span><span></span></div>
+                  </div>
+                  <div class="controls">
+                    <i class="prev">
+                      <svg><use href="#skip" /></svg>
+                    </i>
+                    <i class="pp">
+                      <svg><use href="#pause" /></svg>
+                    </i>
+                    <i class="next">
+                      <svg><use href="#skip" /></svg>
+                    </i>
+                    <span class="time">1:26</span>
+                    <div class="track"><b></b></div>
+                    <span class="duration">4:08</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/demo/macos-arrow.webp" class="cursor" loading="lazy" alt="" />
+          </div>
+        </div>
+      </figure>
+      <div class="scene-caption" aria-hidden="true">
+        <div class="meter"><b></b><b></b><b></b><b></b></div>
+        <span>收起时，只占菜单栏的一小段。</span>
+      </div>
+    </section>
+
     <section id="gallery" aria-label="实机截图" aria-roledescription="轮播">
       <div class="intro"><h2>看看它在 Mac 上的样子。</h2></div>
+      <p class="mobile-only gallery-note">左右滑动切换实机截图，轻点中间的图片放大。</p>
       <div class="deck">
           <a class="shot-card glass" data-position="0" href="assets/screenshots/original/desktop-open.png" data-title="桌面展开">
             <img src="assets/screenshots/desktop-open.webp" alt="桌面展开，液态玻璃面板与播放控制" loading="lazy" draggable="false">
@@ -234,11 +326,94 @@
       <p class="note">锁屏卡片默认关闭，兼容性取决于 macOS 版本。在「设置 → 锁屏」开启后，任何人都能在解锁前看到歌曲信息和歌词，并使用可用的播放控件。</p>
     </section>
 
+    <section class="mobile-only sync">
+      <h2>歌词，跟着视线走。</h2>
+      <p>把歌词放在顺眼的位置。没有刘海的屏幕上，也可以让歌词在岛内滚动。</p>
+      <figure class="frame glass" role="img" aria-label="无声演示，独立歌词胶囊从山峰移到湖面，再切换为岛内歌词。">
+        <div class="desktop lyric-stage" aria-hidden="true">
+          <div class="mock">
+            <glass-surface class="lyric-island">
+              <img src="assets/brand/icon.png" alt="" />
+              <div class="words"><span>把晚风写进给你的信里</span><span></span></div>
+              <div class="meter"><b></b><b></b><b></b><b></b></div>
+            </glass-surface>
+            <glass-surface class="capsule">
+              <div class="words"><span>把晚风写进给你的信里</span><span></span></div>
+            </glass-surface>
+            <img src="assets/demo/macos-arrow.webp" class="cursor" loading="lazy" alt="" />
+          </div>
+        </div>
+      </figure>
+      <div class="scene-caption" aria-hidden="true">
+        <div class="meter"><b></b><b></b><b></b><b></b></div>
+        <span>独立歌词胶囊</span>
+      </div>
+    </section>
+    <section class="mobile-only night">
+      <h2>锁上屏幕，音乐仍在。</h2>
+      <p>开启锁屏卡片，解锁前也能看到封面和同步歌词，还能暂停播放、切换歌曲。</p>
+      <figure class="frame glass" role="img" aria-label="无声演示，Mac 锁屏下的玻璃音乐卡片展示歌词和播放进度。">
+        <div class="desktop lockscreen" aria-hidden="true">
+          <div class="mock">
+            <div class="date">6月5日 星期四</div>
+            <div class="clock">09:41</div>
+            <glass-surface class="lockcard"></glass-surface>
+            <noscript><img src="assets/demo/glass.webp" alt="" style="width:82%;margin:28px auto"></noscript>
+            <svg class="locksymbol" viewBox="0 0 24 24">
+              <rect x="5" y="10" width="14" height="11" rx="3" />
+              <path d="M8 10V7a4 4 0 1 1 8 0v3" />
+            </svg>
+            <img src="assets/demo/macos-arrow.webp" class="cursor" loading="lazy" alt="" />
+          </div>
+        </div>
+      </figure>
+      <p class="note">
+        锁屏卡片默认关闭，兼容性取决于 macOS
+        版本。开启后，任何人都能在解锁前看到歌曲信息和歌词，并使用可用的播放控件。
+      </p>
+      <div class="style">
+        <noscript><img src="assets/demo/black.webp" alt="经典黑播放面板" style="width:82%;margin:0 auto 32px"></noscript>
+        <h2>经典黑，还是液态玻璃？</h2>
+        <p>
+          同一张壁纸，两种外观。
+          <br />
+          原生液态玻璃需要 macOS 26 或更高版本。
+        </p>
+        <figure
+          class="frame glass"
+          role="img"
+          aria-label="无声演示，同一个面板在液态玻璃和经典黑两种外观之间循环切换。"
+        >
+          <div class="desktop finishes" aria-hidden="true">
+            <div class="mock">
+              <div class="island">
+                <div class="mask">
+                  <glass-surface class="island-surface"></glass-surface>
+                  <div class="meter"><b></b><b></b><b></b><b></b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </figure>
+        <div class="scene-caption" aria-hidden="true">
+          <div class="meter"><b></b><b></b><b></b><b></b></div>
+          <span>液态玻璃</span>
+        </div>
+      </div>
+    </section>
+
     <section class="players" id="players">
       <div class="intro">
         <h2>听你喜欢的。</h2>
         <p>自动跟随音乐，也可以固定常用播放器。</p>
       </div>
+      <div class="mobile-only player-list">
+        <div><img src="assets/players/Music.png" alt="" loading="lazy">Apple Music</div>
+        <div><img src="assets/players/Spotify.png" alt="" loading="lazy">Spotify</div>
+        <div><img src="assets/players/QQMusic.png" alt="" loading="lazy">QQ 音乐</div>
+        <div><img src="assets/players/NeteaseMusic.png" alt="" loading="lazy">网易云音乐</div>
+      </div>
+      <p class="mobile-only note">Apple Music 和 Spotify 支持随机与循环。QQ 音乐和网易云音乐暂不支持这两项，播放控制和进度取决于系统媒体焦点。</p>
       <div class="sources" role="group" aria-label="选择播放器查看支持情况">
         <button data-player="apple" aria-pressed="true"><img src="assets/players/Music.png" alt="" loading="lazy">Apple Music</button>
         <button data-player="spotify" aria-pressed="false"><img src="assets/players/Spotify.png" alt="" loading="lazy">Spotify</button>
@@ -246,7 +421,7 @@
         <button data-player="netease" aria-pressed="false"><img src="assets/players/NeteaseMusic.png" alt="" loading="lazy">网易云音乐</button>
       </div>
       <p id="capabilities" aria-live="polite">Apple Music 支持封面、歌词、播放、切歌、进度、随机与循环。首次连接可能需要自动化授权。</p>
-      <noscript><p>Spotify 支持与 Apple Music 相同的控制。QQ 音乐和网易云音乐依赖系统媒体焦点，不支持随机与循环。</p></noscript>
+      <noscript><p class="desktop-note">Spotify 支持与 Apple Music 相同的控制。QQ 音乐和网易云音乐依赖系统媒体焦点，不支持随机与循环。</p></noscript>
       <details>
         <summary>浏览器和本地播放器也能用吗？</summary>
         <p>在「设置 → 播放器 → 其他媒体」开启「接入其他媒体应用」，即可读取兼容来源交给系统的曲目信息。可用控件取决于来源和 macOS 版本，音乐客户端优先。</p>
@@ -273,8 +448,10 @@
 
     <section id="install">
       <img width="112" height="112" src="assets/brand/icon.png" loading="lazy" alt="">
+      <h2 class="mobile-only">回到 Mac，接着听。</h2>
       <h2>让音乐成为<br class="phone"> Mac 桌面的一部分。</h2>
       <p>轻量常驻，支持随播放器启动。<br class="phone">支持 Apple Silicon Mac · macOS 14 及以上</p>
+      <button id="copy" class="mobile-only glass" aria-live="polite"><span>复制官网链接</span></button>
       <a class="primary" id="download" href="https://github.com/zplzmzmpl/iiisland-pub/releases/latest"><svg><use href="#apple"/></svg>下载 Mac 版</a>
       <div class="release"><span data-release="build">0.9.2 · build 48</span><a data-release="notes" href="https://github.com/zplzmzmpl/iiisland-pub/releases/tag/v0.9.2">0.9.2 更新说明</a></div>
       <div id="questions">

@@ -10,16 +10,11 @@
 | --- | --- |
 | ![展开的灵动岛，显示歌曲信息和播放控制](website/assets/screenshots/desktop-open.webp) | ![收起的灵动岛和左侧歌词胶囊](website/assets/screenshots/desktop-closed.webp) |
 
-<details>
-<summary>查看设置界面</summary>
-
 | 灵动岛 | 歌词 | 播放器 |
 | --- | --- | --- |
 | ![灵动岛](website/assets/screenshots/island-setting.webp) | ![歌词](website/assets/screenshots/lyrics-setting.webp) | ![播放器](website/assets/screenshots/players-setting.webp) |
 
 ![锁屏卡片设置与预览](website/assets/screenshots/lock-screen.webp)
-
-</details>
 
 [在官网试用](https://iiisland.pages.dev)。在模拟桌面展开或收起面板、切歌、调整进度，也可以打开「实机截图」查看 Mac 上的实际效果。试着拖动歌词胶囊、切换岛内歌词、按 100 毫秒逐曲校时，再到锁屏卡片接着控制同一首歌。网页仅作无声演示。
 

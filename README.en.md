@@ -10,16 +10,11 @@
 | --- | --- |
 | ![Expanded island with track information and playback controls](website/assets/screenshots/desktop-open.webp) | ![Collapsed island with the lyrics capsule to its left](website/assets/screenshots/desktop-closed.webp) |
 
-<details>
-<summary>View Settings screenshots</summary>
-
 | Island | Lyrics | Player |
 | --- | --- | --- |
 | ![Island](website/assets/screenshots/island-setting.webp) | ![Lyrics](website/assets/screenshots/lyrics-setting.webp) | ![Player](website/assets/screenshots/players-setting.webp) |
 
 ![Lock Screen card settings and preview](website/assets/screenshots/lock-screen.webp)
-
-</details>
 
 [Try the website](https://iiisland.pages.dev). Expand the panel, switch tracks, seek, or open the Mac screenshots. Drag the lyric capsule, place lyrics inside the island, and adjust timing per song in 100 ms steps. The Lock Screen preview shares the same track and playback position. The demo is silent.
 

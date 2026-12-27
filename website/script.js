@@ -1,4 +1,4 @@
-(() => {
+function startDesktop(phone, tracks, islandPath) {
   'use strict';
   const $ = selector => document.querySelector(selector);
   const all = selector => [...document.querySelectorAll(selector)];
@@ -21,21 +21,10 @@
   });
 
   // One silent timeline across desktop, lyric placement and lock screen.
-  const tracks = [
-    {title:'落日来信', artist:'暮色电台', duration:248,
-      lines:['云落在远山的肩上','湖面亮起一盏灯','把晚风写进给你的信里','寄往海的另一边']},
-    {title:'留一扇窗给风', artist:'午后信号', duration:214,
-      lines:['午后的风翻过这一页','把心事轻轻放在窗边','留一扇窗让音乐经过','下一站还是晴天']},
-    {title:'天色慢慢', artist:'山间来客', duration:196,
-      lines:['街灯把影子拉长一点','沿着旋律走过这条街','天色慢慢暗了下来','等最后一盏灯为你亮着']}
-  ];
   let index = 0, time = 86, playing = !reduced.matches;
   const offsets = tracks.map(() => 0);
   const clock = n => Math.floor(n/60) + ':' + String(Math.floor(n%60)).padStart(2,'0');
   const panel = $('#hero-panel');
-  const lock = $('#lock-panel');
-  lock.replaceChildren(...[...panel.children].map(node => node.cloneNode(true)));
-  lock.querySelector('.fold').remove();
   const fields = {};
   for (const node of all('[data-field]')) (fields[node.dataset.field] ??= []).push(node);
   function write(key, value) {
@@ -91,7 +80,7 @@
   play(playing);
   change(0);
   setInterval(() => {
-    if (!playing || document.hidden || $('.seek:active')) return;
+    if (phone.matches || !playing || document.hidden || $('.seek:active')) return;
     time = Math.round(time*10 + 1) / 10;
     if (time >= tracks[index].duration) change(1);
     else if (Number.isInteger(time)) updateTime();
@@ -129,17 +118,6 @@
     };
   }
 
-  // IslandShape, in Mac points. The shoulders remain attached at y = 0.
-  function islandPath(p, center, scale, height = (33+127*p)*scale) {
-    const top = (6+13*p)*scale, bottom = (14+10*p)*scale;
-    const left = center-(124+47*p)*scale, right = 2*center-left;
-    return [
-      'M',left-top,0,'Q',left,0,left,top,'V',height-bottom,
-      'Q',left,height,left+bottom,height,'H',right-bottom,
-      'Q',right,height,right,height-bottom,'V',top,'Q',right,0,right+top,0,'Z'
-    ].join(' ');
-  }
-
   const display = $('.display');
   const island = $('.island');
   const mini = $('.mini');
@@ -162,6 +140,7 @@
     lens.style.setProperty('--curve',14+10*p+'px');
   }
   function scalePanel() {
+    if (phone.matches) return;
     const w = display.clientWidth;
     // Actual reference desktop is 1470 pt. Keep controls usable in close-up.
     const scale = clamp(w/1470,.765,1);
@@ -219,79 +198,6 @@
       };
     });
   }
-  const screenshots = $('#screenshots');
-  const deck = $('.deck');
-  const cards = all('.shot-card');
-  const poster = screenshots.querySelector('img');
-  const dots = cards.map((card,i) => {
-    const dot = document.createElement('button');
-    dot.setAttribute('aria-label',card.dataset.title);
-    dot.onclick = () => showCard(i);
-    $('.dots').append(dot);
-    card.onclick = e => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      if (i !== current) return showCard(i);
-      screenshots.showModal();
-      showCard(i);
-    };
-    return dot;
-  });
-  let current = 0;
-  function showCard(index) {
-    const n = cards.length;
-    current = (index+n)%n;
-    cards.forEach((card,i) => {
-      const slot = (i-current+n)%n;
-      const distance = slot > n/2 ? slot-n : slot;
-      card.dataset.position = distance;
-      card.inert = Math.abs(distance)>1;
-      card.tabIndex = distance === 0 ? 0 : -1;
-      card.setAttribute('aria-label', (distance ? '切换到' : '放大查看') + card.dataset.title);
-      dots[i].setAttribute('aria-current', String(!distance));
-    });
-    const active = cards[current];
-    for (const caption of all('.caption')) caption.textContent = active.dataset.title;
-    if (screenshots.open) {
-      poster.src = active.href;
-      poster.alt = active.querySelector('img').alt;
-    }
-  }
-  for (const control of all('[data-step]')) {
-    control.onclick = () => showCard(current + Number(control.dataset.step));
-  }
-  for (const area of [$('#gallery'),screenshots]) {
-    area.addEventListener('keydown', e => {
-      if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
-      e.preventDefault();
-      showCard(current+(e.key === 'ArrowLeft' ? -1 : 1));
-      if (e.target.closest('.deck')) cards[current].focus({preventScroll:true});
-      if (e.target.closest('.dots')) dots[current].focus({preventScroll:true});
-    });
-  }
-  for (const surface of [deck,poster]) {
-    let start;
-    surface.onpointerdown = e => {
-      if (e.isPrimary && e.button === 0) start = [e.clientX,e.clientY];
-    };
-    surface.onpointercancel = () => start = null;
-    surface.onpointerup = e => {
-      if (!start || !e.isPrimary) return;
-      const dx = e.clientX-start[0], dy = e.clientY-start[1];
-      start = null;
-      if (Math.abs(dx) < Math.max(36,Math.abs(dy)*1.3)) return;
-      showCard(current + (dx<0 ? 1 : -1));
-      // A swipe can dispatch a synthetic click on the newly active card.
-      const suppress = event => {event.preventDefault();event.stopPropagation();};
-      surface.addEventListener('click',suppress,{capture:true,once:true});
-      setTimeout(()=>surface.removeEventListener('click',suppress,true),300);
-    };
-  }
-  screenshots.querySelector('.close').onclick = () => screenshots.close();
-  screenshots.onclick = e => {if (e.target === screenshots) screenshots.close();};
-  screenshots.onclose = () => cards[current].focus({preventScroll:true});
-  showCard(0);
-
   const shots = $('.shots');
   const trigger = $('.focus-trigger');
   const outline = $('#focus-shell path');
@@ -391,7 +297,7 @@
     const summary = details.querySelector('summary');
     let fold;
     summary.addEventListener('click',event => {
-      if (reduced.matches && !fold) return;
+      if (phone.matches || (reduced.matches && !fold)) return;
       event.preventDefault();
       const opening = !details.open || details.hasAttribute('data-closing');
       const start = details.getBoundingClientRect().height;
@@ -465,4 +371,124 @@
   }
   $('#reset').onclick = draggableLine(capsule,stage,$('.lyric-tools'));
   draggableLine(floatingLine,display,$('.demo-hint'));
+}
+
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const all = selector => [...document.querySelectorAll(selector)];
+
+  const tracks = [
+    {title:'落日来信', artist:'暮色电台', duration:248,
+      lines:['云落在远山的肩上','湖面亮起一盏灯','把晚风写进给你的信里','寄往海的另一边']},
+    {title:'留一扇窗给风', artist:'午后信号', duration:214,
+      lines:['午后的风翻过这一页','把心事轻轻放在窗边','留一扇窗让音乐经过','下一站还是晴天']},
+    {title:'天色慢慢', artist:'山间来客', duration:196,
+      lines:['街灯把影子拉长一点','沿着旋律走过这条街','天色慢慢暗了下来','等最后一盏灯为你亮着']}
+  ];
+
+  // IslandShape, in Mac points. The shoulders remain attached at y = 0.
+  function islandPath(p, center, scale, height = (33+127*p)*scale) {
+    const top = (6+13*p)*scale, bottom = (14+10*p)*scale;
+    const left = center-(124+47*p)*scale, right = 2*center-left;
+    return [
+      'M',left-top,0,'Q',left,0,left,top,'V',height-bottom,
+      'Q',left,height,left+bottom,height,'H',right-bottom,
+      'Q',right,height,right,height-bottom,'V',top,'Q',right,0,right+top,0,'Z'
+    ].join(' ');
+  }
+
+  // Prepare both sets of controls before glass.js registers their surfaces.
+  const panel = $('#hero-panel');
+  const lock = $('#lock-panel');
+  lock.replaceChildren(...[...panel.children].map(node => node.cloneNode(true)));
+  lock.querySelector('.fold').remove();
+
+  const screenshots = $('#screenshots');
+  const deck = $('.deck');
+  const cards = all('.shot-card');
+  const poster = screenshots.querySelector('img');
+  const dots = cards.map((card,i) => {
+    const dot = document.createElement('button');
+    dot.setAttribute('aria-label',card.dataset.title);
+    dot.onclick = () => showCard(i);
+    $('.dots').append(dot);
+    card.onclick = e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      if (i !== current) return showCard(i);
+      screenshots.showModal();
+      showCard(i);
+    };
+    return dot;
+  });
+  let current = 0;
+  function showCard(index) {
+    const n = cards.length;
+    current = (index+n)%n;
+    cards.forEach((card,i) => {
+      const slot = (i-current+n)%n;
+      const distance = slot > n/2 ? slot-n : slot;
+      card.dataset.position = distance;
+      card.inert = Math.abs(distance)>1;
+      card.tabIndex = distance === 0 ? 0 : -1;
+      card.setAttribute('aria-label', (distance ? '切换到' : '放大查看') + card.dataset.title);
+      dots[i].setAttribute('aria-current', String(!distance));
+    });
+    const active = cards[current];
+    for (const caption of all('.caption')) caption.textContent = active.dataset.title;
+    if (screenshots.open) {
+      poster.src = active.href;
+      poster.alt = active.querySelector('img').alt;
+    }
+  }
+  for (const control of all('[data-step]')) {
+    control.onclick = () => showCard(current + Number(control.dataset.step));
+  }
+  for (const area of [$('#gallery'),screenshots]) {
+    area.addEventListener('keydown', e => {
+      if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      showCard(current+(e.key === 'ArrowLeft' ? -1 : 1));
+      if (e.target.closest('.deck')) cards[current].focus({preventScroll:true});
+      if (e.target.closest('.dots')) dots[current].focus({preventScroll:true});
+    });
+  }
+  for (const surface of [deck,poster]) {
+    let start;
+    surface.onpointerdown = e => {
+      if (e.isPrimary && e.button === 0) start = [e.clientX,e.clientY];
+    };
+    surface.onpointercancel = () => start = null;
+    surface.onpointerup = e => {
+      if (!start || !e.isPrimary) return;
+      const dx = e.clientX-start[0], dy = e.clientY-start[1];
+      start = null;
+      if (Math.abs(dx) < Math.max(36,Math.abs(dy)*1.3)) return;
+      showCard(current + (dx<0 ? 1 : -1));
+      // A swipe can dispatch a synthetic click on the newly active card.
+      const suppress = event => {event.preventDefault();event.stopPropagation();};
+      surface.addEventListener('click',suppress,{capture:true,once:true});
+      setTimeout(()=>surface.removeEventListener('click',suppress,true),300);
+    };
+  }
+  screenshots.querySelector('.close').onclick = () => screenshots.close();
+  screenshots.onclick = e => {if (e.target === screenshots) screenshots.close();};
+  screenshots.onclose = () => cards[current].focus({preventScroll:true});
+  showCard(0);
+
+  // Keep the screenshot deck (including its current slide) when a device rotates.
+  const phone = matchMedia('(max-width: 760px)');
+  let desktopReady = false, mobileReady = false;
+  function layout() {
+    if (phone.matches && !mobileReady) {
+      mobileReady = true;
+      startMobileShowcase({phone, tracks, islandPath, advance: () => showCard(current+1)});
+    } else if (!phone.matches && !desktopReady) {
+      desktopReady = true;
+      startDesktop(phone, tracks, islandPath);
+    }
+  }
+  layout();
+  phone.addEventListener('change', layout);
 })();
