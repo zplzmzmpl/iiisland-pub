@@ -24,6 +24,7 @@ See the cover, check a lyric, or skip a track without switching windows. iiislan
 
 - **Follow what is playing.** Works with Apple Music, Spotify, QQ Music and NetEase Cloud Music. Automatically follows the player that most recently started playback, or stays with a player you choose.
 - **Choose where lyrics appear.** The default is a separate capsule to the left of the island. Enable Unobstructed Mode (无遮挡模式) under Lyrics → Display Position to show a line between the artwork and the visualizer. Lyrics move into the player when you expand the island. If space is tight, the capsule returns temporarily. A physical camera notch can obscure the text.
+- **Sing along.** Turn on Karaoke Mode (卡拉OK模式) under Lyrics → Display Position to highlight words on the island, in the lyric capsule and on the Lock Screen card. It is off by default. Songs without reliable word timing still display line by line.
 - **Choose a display.** Island → Display defaults to the built-in screen. Auto prefers an external display. Lyrics follow the island and the capsule keeps its relative position. Enable dragging to move the capsule within that screen. Double-click to reset its position.
 - **Adjust timing per song.** Under Lyrics → Time Sync, enter an offset or adjust it in 100 ms steps. iiisland remembers each song’s offset separately for each player, even after a restart. Reset affects only the current song.
 - **Customize text colors.** Choose black, white or a six-digit HEX color separately for the island, lyric capsule and Lock Screen card. The island and card also have separate glass tint and opacity settings.
@@ -42,6 +43,8 @@ See the cover, check a lyric, or skip a track without switching windows. iiislan
 | NetEase Cloud Music | Supported | Depends on system media focus and available capabilities | Not yet supported |
 
 Lyrics use online services, available embedded lyrics and a local cache. Availability and sync accuracy vary by track and provider. Start a song in QQ Music or NetEase Cloud Music before connecting for the first time.
+
+When upgrading from a version earlier than 1.0.1, the first replay of a song may need an internet connection to fetch lyrics again. Your settings and per-song timing adjustments are preserved.
 
 Under Settings → Player → Other Media, enable other media apps to see tracks shared by browsers and local players through macOS. Supported music clients take priority while playing. If artwork is missing, iiisland asks macOS for it once. Controls depend on the source and macOS version.
 
