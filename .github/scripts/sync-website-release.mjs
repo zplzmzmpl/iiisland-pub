@@ -3,10 +3,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 const page = new URL("../../website/index.html", import.meta.url);
 const release = JSON.parse(readFileSync(0, "utf8"));
 const version = /^v(\d+\.\d+\.\d+)$/.exec(release.tag_name)?.[1];
-const title = /^iiisland (\d+\.\d+\.\d+) · build ([1-9]\d*)$/.exec(release.name);
+const metadata = /^iiisland (\d+\.\d+\.\d+) · build ([1-9]\d*)$/;
+const title = metadata.exec(release.name) ?? metadata.exec(release.body?.split(/\r?\n/, 1)[0]);
 
 if (release.draft !== false || release.prerelease !== false || !version || title?.[1] !== version) {
-  throw new Error("Expected a stable vX.Y.Z release titled iiisland X.Y.Z · build N");
+  throw new Error("Expected a stable vX.Y.Z release with title or first line iiisland X.Y.Z · build N");
 }
 
 const dmg = `iiisland-${version}-arm64.dmg`;
